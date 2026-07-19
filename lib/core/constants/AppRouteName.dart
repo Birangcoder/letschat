@@ -1,0 +1,6 @@
+class AppRouteName {
+  static const home = 'home';
+  static const message = 'message';
+  static const login = 'login';
+  static const signup = 'signup';
+}
