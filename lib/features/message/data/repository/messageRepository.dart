@@ -22,12 +22,14 @@ class MessageRepository {
   Future<void> sendMessage({
     required String chatId,
     required String senderId,
+    required String senderName,
     required String message,
   }) async {
     final chatRef = _firestore.collection('chats').doc(chatId);
 
     await chatRef.collection('message').add({
       'senderId': senderId,
+      'senderName': senderName,
       'message': message,
       'time': FieldValue.serverTimestamp(),
     });

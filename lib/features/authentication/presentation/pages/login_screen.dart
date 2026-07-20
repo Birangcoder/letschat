@@ -100,6 +100,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   ref
                       .read(authControllerProvider.notifier)
                       .sendPasswordReset(_emailController.text);
+                  ScaffoldMessenger.of(
+                    context,
+                  ).showSnackBar(SnackBar(content: Text("Check Email or in spam/junk")));
                 },
                 child: const Text('Forgot password?'),
               ),

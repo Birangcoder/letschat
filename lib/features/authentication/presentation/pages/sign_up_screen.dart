@@ -14,6 +14,7 @@ class SignUpScreen extends ConsumerStatefulWidget {
 
 class _SignUpScreenState extends ConsumerState<SignUpScreen> {
   final _formKey = GlobalKey<FormState>();
+  final _usernameController = TextEditingController();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
 
@@ -42,6 +43,13 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               TextFormField(
+                controller: _usernameController,
+                decoration: const InputDecoration(labelText: 'Username'),
+                validator: (v) =>
+                (v == null || v.trim().isEmpty) ? 'Enter a username' : null,
+              ),
+              const SizedBox(height: 16),
+              TextFormField(
                 controller: _emailController,
                 keyboardType: TextInputType.emailAddress,
                 decoration: const InputDecoration(labelText: 'Email'),
@@ -68,6 +76,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                               .signUp(
                                 _emailController.text,
                                 _passwordController.text,
+                                _usernameController.text.trim(),
                               );
                         }
                       },

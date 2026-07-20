@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/model/messageModel.dart';
-import '../../data/riverpod/messageRepository.dart';
+import '../../data/repository/messageRepository.dart';
 
 final messageRepositoryProvider = Provider<MessageRepository>((ref) {
   return MessageRepository();

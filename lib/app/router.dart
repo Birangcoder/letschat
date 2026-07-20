@@ -7,6 +7,7 @@ import '../features/authentication/presentation/pages/sign_up_screen.dart';
 import '../features/authentication/presentation/provider/auth_providers.dart';
 import '../features/chatList/presentation/pages/chatlist_page.dart';
 import '../features/message/presentation/pages/message_page.dart';
+import '../features/userList/presentation/pages/users_list_screen.dart';
 import 'go_router_refresh_stream.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -47,6 +48,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/login',
         name: AppRouteName.login,
         builder: (context, state) => const LoginScreen(),
+      ),
+      GoRoute(
+        path: '/users',
+        name: AppRouteName.users,
+        builder: (context, state) => const UsersListScreen(),
       ),
       GoRoute(
         path: '/signup',

@@ -11,3 +11,6 @@ final chatProvider = StreamProvider<List<ChatListModel>>((ref) {
   final repository = ref.watch(chatRepositoryProvider);
   return repository.chatListStream();
 });
+
+// chatListProvider.dart
+final chatlistRepositoryProvider = Provider((ref) => ChatlistRepositiory());
