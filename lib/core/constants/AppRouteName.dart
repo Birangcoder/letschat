@@ -4,4 +4,5 @@ class AppRouteName {
   static const login = 'login';
   static const signup = 'signup';
   static const users = 'users';
+  static const createGroup = 'createGroup';
 }

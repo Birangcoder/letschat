@@ -4,7 +4,9 @@ String mapAuthError(Object error) {
   if (error is FirebaseAuthException) {
     switch (error.code) {
       case 'user-not-found':
+        return 'User not found';
       case 'wrong-password':
+        return 'Incorrect password';
       case 'invalid-credential':
         return 'Incorrect email or password.';
       case 'email-already-in-use':

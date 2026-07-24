@@ -18,8 +18,32 @@ class ChatlistRepositiory {
         .map(
           (snapshot) => snapshot.docs
               .map((doc) => ChatListModel.fromFirebase(doc))
+              .where((chat) => chat.isGroup == true || (chat.lastMessage.isEmpty == false && chat.lastMessage!.isNotEmpty))
               .toList(),
         );
+  }
+
+  Future<String> createGroupChat({
+    required String groupName,
+    required List<String> memberUids,
+    String groupImage = '',
+  }) async {
+    final myUid = FirebaseAuth.instance.currentUser!.uid;
+
+    // Make sure the creator is always included, and avoid duplicate uids
+    final participants = {myUid, ...memberUids}.toList();
+
+    final newChatRef = await _firestore.collection('chats').add({
+      'participants': participants,
+      'isGroup': true,
+      'groupName': groupName,
+      'groupImage': groupImage,
+      'lastMessage': '',
+      'sendTime': FieldValue.serverTimestamp(),
+      'createdBy': myUid,
+    });
+
+    return newChatRef.id;
   }
 
   /// Returns existing chatId if a 1-on-1 chat already exists between

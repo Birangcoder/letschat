@@ -33,7 +33,11 @@ class ChatList extends ConsumerWidget {
       ),
       body: chatsAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (e, _) => Center(child: Text('Error: $e')),
+        error: (e, _) {
+          Center(child: Text('Error: $e'));
+          print(e);
+          return null;
+        },
         data: (snapshot) {
           // final docs = snapshot.docs;
           if (snapshot.isEmpty) {
@@ -90,9 +94,19 @@ class ChatList extends ConsumerWidget {
           );
         },
       ),
-      floatingActionButton: FloatingActionButton(
-        child: Icon(Icons.person_add),
-        onPressed: () => context.push(AppRouteName.users),
+      floatingActionButton: Column(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 10,
+        children: [
+          FloatingActionButton(
+            child: Icon(Icons.person_add),
+            onPressed: () => context.pushNamed(AppRouteName.users),
+          ),
+          FloatingActionButton(
+            child: Icon(Icons.group_add),
+            onPressed: () => context.pushNamed(AppRouteName.createGroup),
+          ),
+        ],
       ),
     );
   }

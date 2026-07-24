@@ -1,37 +1,59 @@
 // users_list_screen.dart
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/constants/AppRouteName.dart';
 import '../../../authentication/presentation/provider/auth_providers.dart';
 import '../../../chatList/presentation/provider/chatProvider.dart';
-import '../../../profile/presentation/provider/user_providers.dart';
-
-final allUsersProvider = StreamProvider((ref) {
-  final firestore = ref.watch(firestoreProvider);
-  return firestore.collection('users').snapshots();
-});
+import '../../data/userSearch.dart';
 
 class UsersListScreen extends ConsumerWidget {
   const UsersListScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final usersAsync = ref.watch(allUsersProvider);
+    final searchQuery = ref.watch(searchQueryProvider);
+    final usersAsync = ref.watch(allUsersProvider(searchQuery));
     final myUid = ref.watch(currentUserProvider)?.uid;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('New Chat')),
+      appBar: AppBar(
+        title: TextField(
+          decoration: InputDecoration(
+            hintText: "Search user...",
+            contentPadding: const EdgeInsets.symmetric(horizontal: 20),
+
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(40),
+              borderSide: BorderSide.none,
+            ),
+
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(40),
+              borderSide: const BorderSide(color: Color(0xFF6F6F70), width: 2),
+            ),
+
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(40),
+              borderSide: const BorderSide(color: Color(0xFF00A2E8), width: 2),
+            ),
+
+            prefixIcon: const Icon(Icons.search),
+          ),
+          onChanged: (value) {
+            ref.read(searchQueryProvider.notifier).state = value;
+          },
+        ),
+      ),
       body: usersAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(child: Text('Error: $e')),
         data: (snapshot) {
           final users = snapshot.docs.where((doc) => doc.id != myUid).toList();
 
-          if (users.isEmpty) {
-            return const Center(child: Text('No other users yet'));
-          }
+          // if (users.isEmpty) {
+          //   return const Center(child: Text('No other users yet'));
+          // }
 
           return ListView.builder(
             itemCount: users.length,
@@ -47,7 +69,7 @@ class UsersListScreen extends ConsumerWidget {
                 onTap: () async {
                   final chatId = await ref.read(chatRepositoryProvider).getOrCreateChat(userDoc.id);
                   if (context.mounted) {
-                    context.goNamed(
+                    context.pushNamed(
                       AppRouteName.message,
                       pathParameters: {'chatId': chatId},
                     );
