@@ -1,6 +1,8 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:letschat/core/constants/AppRouteName.dart';
 
 import '../providers/messageProvider.dart';
 import '../widget/MessageBubble.dart';
@@ -8,8 +10,14 @@ import '../widget/MessageBubble.dart';
 class MessagePage extends ConsumerStatefulWidget {
   final String chatId;
   final String chatName;
+  final String chatType;
 
-  const MessagePage({super.key, required this.chatId, required this.chatName});
+  const MessagePage({
+    super.key,
+    required this.chatId,
+    required this.chatName,
+    required this.chatType,
+  });
 
   @override
   ConsumerState<MessagePage> createState() => _MessagePageState();
@@ -54,7 +62,20 @@ class _MessagePageState extends ConsumerState<MessagePage> {
     final myUid = FirebaseAuth.instance.currentUser?.uid;
     return Scaffold(
       backgroundColor: const Color(0xFFF5F5F5),
-      appBar: AppBar(title: Text(widget.chatName)),
+      appBar: AppBar(
+        title: Text(widget.chatName),
+
+        actions: [
+          if (widget.chatType != 'single')
+            TextButton(
+              onPressed: () => context.pushNamed(
+                AppRouteName.addUserGroup,
+                extra: widget.chatId,
+              ),
+              child: Text('Add User'),
+            ),
+        ],
+      ),
       body: Column(
         children: [
           Expanded(

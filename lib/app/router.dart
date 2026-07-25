@@ -7,6 +7,7 @@ import '../features/authentication/presentation/pages/sign_up_screen.dart';
 import '../features/authentication/presentation/provider/auth_providers.dart';
 import '../features/chatList/presentation/pages/chatlist_page.dart';
 import '../features/message/presentation/pages/message_page.dart';
+import '../features/userList/presentation/pages/add_user_group.dart';
 import '../features/userList/presentation/pages/create_group_screen.dart';
 import '../features/userList/presentation/pages/create_chat_screen.dart';
 import 'go_router_refresh_stream.dart';
@@ -42,8 +43,18 @@ final routerProvider = Provider<GoRouter>((ref) {
         name: AppRouteName.message,
         builder: (context, state) {
           final chatId = state.pathParameters['chatId']!;
-          final chatName = state.extra as String;
-          return MessagePage(chatId: chatId, chatName: chatName);
+          final extra = state.extra as Map<String, dynamic>;
+          final chatName = extra['user'];
+          final chatType = extra['type'];
+          return MessagePage(chatId: chatId, chatName: chatName, chatType: chatType,);
+        },
+      ),
+      GoRoute(
+        path: '/addUserGroup',
+        name: AppRouteName.addUserGroup,
+        builder: (context, state) {
+          final chatId = state.extra as String;
+          return AddUserInGroup(chatId: chatId);
         },
       ),
       GoRoute(

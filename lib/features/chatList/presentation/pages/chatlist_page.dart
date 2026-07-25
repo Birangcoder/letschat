@@ -65,7 +65,7 @@ class ChatList extends ConsumerWidget {
                   onTap: () => context.pushNamed(
                     AppRouteName.message,
                     pathParameters: {'chatId': chat.id},
-                    extra: chat.groupName,
+                    extra: {'user': chat.groupName, 'type': "group"},
                   ),
                 );
               }
@@ -80,7 +80,7 @@ class ChatList extends ConsumerWidget {
                   onTap: () => context.pushNamed(
                     AppRouteName.message,
                     pathParameters: {'chatId': chat.id},
-                    extra: 'Unknown user',
+                    extra: {'user': 'Unknown user', 'type': "single"},
                   ),
                 ),
                 data: (user) => _ChatTile(
@@ -89,7 +89,7 @@ class ChatList extends ConsumerWidget {
                   onTap: () => context.pushNamed(
                     AppRouteName.message,
                     pathParameters: {'chatId': chat.id},
-                    extra: user?.username ?? 'Unknown user',
+                    extra: {'user': user?.username ?? 'Unknown user', 'type': "single"},
                   ),
                 ),
               );

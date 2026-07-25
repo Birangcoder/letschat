@@ -1,12 +1,10 @@
-// create_group_screen.dart
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/constants/AppRouteName.dart';
-import '../../../authentication/presentation/provider/auth_providers.dart';
 import '../../../chatList/presentation/provider/chatProvider.dart';
-import '../../data/userSearch.dart';
-import '../../data/userSearch.dart' show allUsersProvider; // wherever you keep it
+import '../provider/userListProvider.dart';
+import '../widgets/user_list.dart';
 
 class CreateGroupScreen extends ConsumerStatefulWidget {
   const CreateGroupScreen({super.key});
@@ -17,7 +15,6 @@ class CreateGroupScreen extends ConsumerStatefulWidget {
 
 class _CreateGroupScreenState extends ConsumerState<CreateGroupScreen> {
   final _groupNameController = TextEditingController();
-  final Set<String> _selectedUids = {};
   bool _isCreating = false;
 
   @override
@@ -28,6 +25,7 @@ class _CreateGroupScreenState extends ConsumerState<CreateGroupScreen> {
 
   Future<void> _createGroup() async {
     final groupName = _groupNameController.text.trim();
+    final selectedUids = ref.read(selectedUidProvider);
 
     if (groupName.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -35,7 +33,7 @@ class _CreateGroupScreenState extends ConsumerState<CreateGroupScreen> {
       );
       return;
     }
-    if (_selectedUids.length < 2) {
+    if (selectedUids.length < 2) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Select at least 2 members')),
       );
@@ -45,12 +43,15 @@ class _CreateGroupScreenState extends ConsumerState<CreateGroupScreen> {
     setState(() => _isCreating = true);
 
     try {
-      final chatId = await ref.read(chatRepositoryProvider).createGroupChat(
+      final chatId = await ref
+          .read(chatRepositoryProvider)
+          .createGroupChat(
         groupName: groupName,
-        memberUids: _selectedUids.toList(),
+        memberUids: selectedUids.toList(),
       );
 
       if (mounted) {
+        ref.read(selectedUidProvider.notifier).clear(); // reset selection
         context.goNamed(
           AppRouteName.message,
           pathParameters: {'chatId': chatId},
@@ -58,9 +59,9 @@ class _CreateGroupScreenState extends ConsumerState<CreateGroupScreen> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to create group: $e')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Failed to create group: $e')));
       }
     } finally {
       if (mounted) setState(() => _isCreating = false);
@@ -69,8 +70,7 @@ class _CreateGroupScreenState extends ConsumerState<CreateGroupScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final usersAsync = ref.watch(allUsersProvider(''));
-    final myUid = ref.watch(currentUserProvider)?.uid;
+    final selectedCount = ref.watch(selectedUidProvider).length;
 
     return Scaffold(
       appBar: AppBar(
@@ -107,49 +107,13 @@ class _CreateGroupScreenState extends ConsumerState<CreateGroupScreen> {
             child: Align(
               alignment: Alignment.centerLeft,
               child: Text(
-                '${_selectedUids.length} selected',
+                '$selectedCount selected',
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             ),
           ),
-          Expanded(
-            child: usersAsync.when(
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (e, _) => Center(child: Text('Error: $e')),
-              data: (snapshot) {
-                final users = snapshot.docs.where((doc) => doc.id != myUid).toList();
-
-                if (users.isEmpty) {
-                  return const Center(child: Text('No other users yet'));
-                }
-
-                return ListView.builder(
-                  itemCount: users.length,
-                  itemBuilder: (context, index) {
-                    final userDoc = users[index];
-                    final username = userDoc['username'] ?? 'Unknown';
-                    final isSelected = _selectedUids.contains(userDoc.id);
-
-                    return CheckboxListTile(
-                      value: isSelected,
-                      onChanged: (checked) {
-                        setState(() {
-                          if (checked == true) {
-                            _selectedUids.add(userDoc.id);
-                          } else {
-                            _selectedUids.remove(userDoc.id);
-                          }
-                        });
-                      },
-                      secondary: CircleAvatar(
-                        child: Text(username.isNotEmpty ? username[0].toUpperCase() : '?'),
-                      ),
-                      title: Text(username),
-                    );
-                  },
-                );
-              },
-            ),
+          const Expanded(
+            child: UserList(),
           ),
         ],
       ),

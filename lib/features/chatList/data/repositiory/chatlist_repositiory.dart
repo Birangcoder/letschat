@@ -13,12 +13,17 @@ class ChatlistRepositiory {
           'participants',
           arrayContains: FirebaseAuth.instance.currentUser?.uid,
         )
-        .orderBy('sendTime')
+        .orderBy('sendTime', descending: true)
         .snapshots()
         .map(
           (snapshot) => snapshot.docs
               .map((doc) => ChatListModel.fromFirebase(doc))
-              .where((chat) => chat.isGroup == true || (chat.lastMessage.isEmpty == false && chat.lastMessage!.isNotEmpty))
+              .where(
+                (chat) =>
+                    chat.isGroup == true ||
+                    (chat.lastMessage.isEmpty == false &&
+                        chat.lastMessage!.isNotEmpty),
+              )
               .toList(),
         );
   }

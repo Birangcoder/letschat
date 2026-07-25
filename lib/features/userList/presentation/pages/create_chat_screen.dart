@@ -5,10 +5,10 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/constants/AppRouteName.dart';
 import '../../../authentication/presentation/provider/auth_providers.dart';
 import '../../../chatList/presentation/provider/chatProvider.dart';
-import '../../data/userSearch.dart';
+import '../../data/repositiory/userSearch.dart';
 
-class UsersListScreen extends ConsumerWidget {
-  const UsersListScreen({super.key});
+class CreateChatScreen extends ConsumerWidget {
+  const CreateChatScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

@@ -5,4 +5,5 @@ class AppRouteName {
   static const signup = 'signup';
   static const users = 'users';
   static const createGroup = 'createGroup';
+  static const addUserGroup = 'addUserGroup';
 }
