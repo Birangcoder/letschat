@@ -7,8 +7,9 @@ import '../widget/MessageBubble.dart';
 
 class MessagePage extends ConsumerStatefulWidget {
   final String chatId;
+  final String chatName;
 
-  const MessagePage({super.key, required this.chatId});
+  const MessagePage({super.key, required this.chatId, required this.chatName});
 
   @override
   ConsumerState<MessagePage> createState() => _MessagePageState();
@@ -51,10 +52,9 @@ class _MessagePageState extends ConsumerState<MessagePage> {
   Widget build(BuildContext context) {
     final messagesAsync = ref.watch(messageProvider(widget.chatId));
     final myUid = FirebaseAuth.instance.currentUser?.uid;
-
     return Scaffold(
       backgroundColor: const Color(0xFFF5F5F5),
-      appBar: AppBar(title: const Text('Chat')),
+      appBar: AppBar(title: Text(widget.chatName)),
       body: Column(
         children: [
           Expanded(
