@@ -18,31 +18,34 @@ class CreateChatScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: TextField(
-          decoration: InputDecoration(
-            hintText: "Search user...",
-            contentPadding: const EdgeInsets.symmetric(horizontal: 20),
+        title: SizedBox(
+          height: 40,
+          child: TextField(
+            decoration: InputDecoration(
+              hintText: "Search user...",
+              contentPadding: const EdgeInsets.symmetric(horizontal: 20),
 
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(40),
-              borderSide: BorderSide.none,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(40),
+                borderSide: BorderSide.none,
+              ),
+
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(40),
+                borderSide: const BorderSide(color: Color(0xFF6F6F70), width: 2),
+              ),
+
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(40),
+                borderSide: const BorderSide(color: Color(0xFF00A2E8), width: 2),
+              ),
+
+              prefixIcon: const Icon(Icons.search),
             ),
-
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(40),
-              borderSide: const BorderSide(color: Color(0xFF6F6F70), width: 2),
-            ),
-
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(40),
-              borderSide: const BorderSide(color: Color(0xFF00A2E8), width: 2),
-            ),
-
-            prefixIcon: const Icon(Icons.search),
+            onChanged: (value) {
+              ref.read(searchQueryProvider.notifier).state = value;
+            },
           ),
-          onChanged: (value) {
-            ref.read(searchQueryProvider.notifier).state = value;
-          },
         ),
       ),
       body: usersAsync.when(
@@ -50,10 +53,6 @@ class CreateChatScreen extends ConsumerWidget {
         error: (e, _) => Center(child: Text('Error: $e')),
         data: (snapshot) {
           final users = snapshot.docs.where((doc) => doc.id != myUid).toList();
-
-          // if (users.isEmpty) {
-          //   return const Center(child: Text('No other users yet'));
-          // }
 
           return ListView.builder(
             itemCount: users.length,

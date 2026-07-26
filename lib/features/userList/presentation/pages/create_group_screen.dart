@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/constants/AppRouteName.dart';
 import '../../../chatList/presentation/provider/chatProvider.dart';
+import '../../data/repositiory/userSearch.dart';
 import '../provider/userListProvider.dart';
 import '../widgets/user_list.dart';
 
@@ -46,9 +47,9 @@ class _CreateGroupScreenState extends ConsumerState<CreateGroupScreen> {
       final chatId = await ref
           .read(chatRepositoryProvider)
           .createGroupChat(
-        groupName: groupName,
-        memberUids: selectedUids.toList(),
-      );
+            groupName: groupName,
+            memberUids: selectedUids.toList(),
+          );
 
       if (mounted) {
         ref.read(selectedUidProvider.notifier).clear(); // reset selection
@@ -74,16 +75,58 @@ class _CreateGroupScreenState extends ConsumerState<CreateGroupScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('New Group'),
+        title: Row(
+          spacing: 12,
+          children: [
+            const Text('New Group'),
+            Expanded(
+              child: SizedBox(
+                height: 40,
+                child: TextField(
+                  decoration: InputDecoration(
+                    hintText: "Search user...",
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 20),
+
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(40),
+                      borderSide: BorderSide.none,
+                    ),
+
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(40),
+                      borderSide: const BorderSide(
+                        color: Color(0xFF6F6F70),
+                        width: 2,
+                      ),
+                    ),
+
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(40),
+                      borderSide: const BorderSide(
+                        color: Color(0xFF00A2E8),
+                        width: 2,
+                      ),
+                    ),
+
+                    prefixIcon: const Icon(Icons.search),
+                  ),
+                  onChanged: (value) {
+                    ref.read(searchQueryProvider.notifier).state = value;
+                  },
+                ),
+              ),
+            ),
+          ],
+        ),
         actions: [
           TextButton(
             onPressed: _isCreating ? null : _createGroup,
             child: _isCreating
                 ? const SizedBox(
-              width: 20,
-              height: 20,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            )
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
                 : const Text('Create'),
           ),
         ],
@@ -112,9 +155,7 @@ class _CreateGroupScreenState extends ConsumerState<CreateGroupScreen> {
               ),
             ),
           ),
-          const Expanded(
-            child: UserList(),
-          ),
+          const Expanded(child: UserList()),
         ],
       ),
     );

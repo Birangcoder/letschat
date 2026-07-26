@@ -18,5 +18,15 @@ final allUsersProvider = StreamProvider.family<QuerySnapshot<Map<String, dynamic
       .snapshots();
 });
 
+final groupParticipantsProvider =
+StreamProvider.family<List<String>, String>((ref, chatId) {
+  final firestore = ref.watch(firestoreProvider);
+  return firestore.collection('chats').doc(chatId).snapshots().map((doc) {
+    final data = doc.data();
+    if (data == null) return <String>[];
+    return List<String>.from(data['participants'] ?? []);
+  });
+});
+
 // Somewhere in your providers file
 final searchQueryProvider = StateProvider<String>((ref) => '');
